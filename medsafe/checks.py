@@ -102,8 +102,42 @@ def find_medicine(con, text, min_score=80):
     return dict(con.execute("SELECT * FROM medicines WHERE name = ?", (best[0],)).fetchone())
 
 
+ASK_HI = "यह जानकारी अपने फार्मासिस्ट या डॉक्टर को दिखाएँ।"
+HI_PREFIX = {"treatment and prevention of": "{} का इलाज और बचाव", "treatment of": "{} का इलाज",
+             "prevention of": "{} से बचाव"}
+
+
+def _hindi_terms(text, terms):
+    """Dataset text glued from 1mg terms ('Treatment of FeverTreatment of Cough') -> Hindi terms, longest
+    match first. None when any word is not in the glossary, so nothing is silently left out."""
+    words = re.sub(r"(?<=[a-z)])(?=[A-Z])", " ", str(text)).lower().split()
+    out, prefix, i = [], None, 0
+    while i < len(words):
+        for n in range(min(len(words) - i, 12), 0, -1):
+            key = " ".join(words[i:i + n])
+            if key in HI_PREFIX and not prefix:
+                prefix = HI_PREFIX[key]
+                break
+            if key in terms:
+                out.append(prefix.format(terms[key]) if prefix else terms[key])
+                prefix = None
+                break
+        else:
+            return None
+        i += n
+    return out if out and not prefix else None
+
+
+def hindi_explanation(uses, side_effects, terms):
+    """Hindi from the glossary (data/hindi_terms.csv), or None if a term is missing. No doses."""
+    used, effects = _hindi_terms(uses, terms), _hindi_terms(side_effects, terms)
+    if not used or not effects:
+        return None
+    return f"उपयोग: {', '.join(dict.fromkeys(used))}।\nआम दुष्प्रभाव: {', '.join(dict.fromkeys(effects))}।\n{ASK_HI}"
+
+
 def explain(med):
-    """Short English lines from the dataset; the Hindi text is used when week 5 has filled it in."""
+    """Short English lines from the dataset, and the Hindi text when the glossary covers every term."""
     english = f"{med['name']} contains {' '.join(med['composition'].split())}.\nUsed for: {med['uses']}.\nCommon side effects: {med['side_effects']}."
     return english, med.get("hindi")
 

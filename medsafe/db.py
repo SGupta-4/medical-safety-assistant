@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from medsafe.checks import ingredient_key, norm
+from medsafe.checks import hindi_explanation, ingredient_key, norm
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 DB_PATH = DATA / "medsafe.db"
@@ -47,11 +47,13 @@ def load_banned(path):
     return df
 
 
-def load_medicines(src=MEDICINES_URL):
+def load_medicines(src=MEDICINES_URL, terms_csv=DATA / "hindi_terms.csv"):
     df = pd.read_parquet(src).drop(columns="image_url")
     df["ingredient_key"] = df["composition"].map(ingredient_key)
-    if "hindi" not in df:
-        df["hindi"] = None  # filled in week 5 by the translation notebook
+    t = pd.read_csv(terms_csv)
+    terms = dict(zip(t["english"].str.lower().str.split().str.join(" "), t["hindi"]))
+    df["hindi"] = [hindi_explanation(u, s, terms) for u, s in zip(df["uses"], df["side_effects"])]
+    print(f"Hindi text for {df['hindi'].notna().sum()} of {len(df)} medicines")
     return df
 
 
