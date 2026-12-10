@@ -83,7 +83,7 @@ def test_find_and_explain(con):
     med = checks.find_medicine(con, "testocet 500")
     assert med["name"] == "Testocet 500 Tablet"
     english, hindi = checks.explain(med)
-    assert "Fever" in english and hindi is None
+    assert "Fever" in english and hindi == "उपयोग: बुखार।\nआम दुष्प्रभाव: जी मिचलाना।\n" + checks.ASK_HI
     assert checks.find_medicine(con, "qwertyuiop") is None
     assert checks.find_medicine(con, "Paramix 650") is None  # shares only a number
 
@@ -91,6 +91,14 @@ def test_find_and_explain(con):
 def test_report_draft_never_advises_stopping():
     text = checks.report_draft("Testocet 500", "rash on arms", "2026-12-01")
     assert "rash on arms" in text and checks.ASK in text and "stop" not in text.lower()
+
+
+def test_hindi_explanation():
+    terms = {"fever": "बुखार", "pain relief": "दर्द से राहत", "nausea": "जी मिचलाना", "skin rash": "त्वचा पर दाने"}
+    hindi = checks.hindi_explanation(" Pain reliefTreatment of Fever", "Nausea Skin rash", terms)
+    assert hindi.startswith("उपयोग: दर्द से राहत, बुखार का इलाज।\nआम दुष्प्रभाव: जी मिचलाना, त्वचा पर दाने।")
+    assert checks.hindi_explanation("Treatment of Fever", "Nausea Hiccups", terms) is None  # never drop a side effect
+    assert checks.hindi_explanation("Treatment of", "Nausea", terms) is None
 
 
 def test_every_real_status_has_a_kind():
