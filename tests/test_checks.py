@@ -126,6 +126,8 @@ def test_every_real_status_has_a_kind():
     ("quashed by Delhi High Court on 01.12.2016; Union of India appeal pending in Supreme Court (as of this list)", "quashed", False),
     ("quashed by Delhi High Court on 01.12.2016; banned again by S.O. 3401(E) dated 02.08.2024 (Gazette of India)", "banned", True),
     ("stayed by Madras High Court (as of this list)", "stayed", False),
+    ("on hold: claimed as licensed before 1988, so per Supreme Court order dated 14.02.2019 still under examination "
+     "by an expert committee (as of this list)", "on hold", False),
     ("suspension revoked with conditions by G.S.R. 86(E) dated 13.02.2014", "lifted", False),
     ("something new", "unclear", False),
 ])
