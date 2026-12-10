@@ -112,6 +112,10 @@ def ban_kind(status):
     return "lifted" if "revoked" in s else "unclear"
 
 
+# A clause of a status that names an amount, e.g. ", max 300 mg a day". The app never shows doses.
+DOSE_CLAUSE = re.compile(r"[,;]?[^,;:]*\d\s*(?:mg|mcg|g|ml|iu)\b[^,;]*", re.I)
+
+
 def combo_lines(hits):
     """Markdown lines for combo_check hits. Only entries still marked banned get the 'ban list' headline."""
     if any(ban_kind(h["status"]) == "banned" for h in hits):
@@ -121,8 +125,11 @@ def combo_lines(hits):
                  "holds does not show that ban in force (details below). Newer court orders or notices may be missing.**"]
     for h in hits:
         only = f" Applies only to: {h['applies_only_to']}." if h["applies_only_to"] else ""
+        status = DOSE_CLAUSE.sub("", h["status"])
+        if status != h["status"]:
+            status += " (the notice also sets a dose limit, not shown here)"
         lines.append(f"- {STATUS_TEXT[ban_kind(h['status'])]} {h['text']} ({h['notification']}; entry {h['sr']} "
-                     f"of {h['list']}). Status: {h['status']}.{only}")
+                     f"of {h['list']}). Status: {status}.{only}")
     return lines
 
 

@@ -1,3 +1,5 @@
+import re
+
 import pandas as pd
 import pytest
 
@@ -122,6 +124,13 @@ def test_combo_wording_follows_status(status, kind, headline_says_ban_list):
     assert ("on the government ban list" in lines[0]) == headline_says_ban_list
     assert lines[1].startswith("- " + checks.STATUS_TEXT[kind]) and status in lines[1]
     assert "stop" not in " ".join(lines).lower()
+
+
+def test_no_dose_reaches_the_combo_card():
+    rows = pd.read_csv(db.DATA / "banned_fdc.csv", dtype=str).fillna("")
+    for r in rows.to_dict("records"):
+        line = checks.combo_lines([{**r, "text": "T"}])[1]  # entry text names product strengths, not doses
+        assert not re.search(r"\d\s*(mg|mcg|g|ml|iu)\b", line, re.I), line
 
 
 def test_one_banned_entry_sets_the_headline():
