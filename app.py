@@ -59,7 +59,9 @@ def check(image, brand, batch):
 
 with gr.Blocks(title="Medicine safety assistant") as demo:
     gr.Markdown("# Medicine safety assistant\nTake a photo of the strip, or type the brand and batch number. "
-                "This app never gives doses and never tells you to stop a medicine.")
+                "This app never gives doses and never tells you to stop a medicine.\n\n"
+                "**This is not medical advice.** It only checks public government lists, which can be incomplete "
+                "or out of date. Show any result to your pharmacist or doctor.")
     with gr.Tab("Check a medicine"):
         with gr.Row():
             image = gr.Image(type="pil", label="Photo of the strip")
