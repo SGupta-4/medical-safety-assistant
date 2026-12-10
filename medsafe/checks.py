@@ -15,6 +15,7 @@ ALIASES = {
     "clioquinol (iodochlorhydroxyquin)": "clioquinol", "lidocaine/lignocaine": "lidocaine",
     "methylcobalamin/mecobalamin": "methylcobalamin", "milk of magnesia": "magnesium hydroxide",
     "zinc sulfate": "zinc sulphate", "zinc sulphate monohydrate": "zinc sulphate",
+    "zinc": "zinc sulphate",  # the dataset drops the salt; eye drops listed as "Zinc" match 2024 bans that say Zinc Sulphate
 }
 
 
@@ -118,10 +119,20 @@ def ban_kind(status):
 DOSE_CLAUSE = re.compile(r"[,;]?[^,;:]*\d\s*(?:mg|mcg|g|ml|iu)\b[^,;]*", re.I)
 
 
+def use_only(hit):
+    """A ban limited to a use or group of people the app can't see, e.g. nimesulide for 'children below 12 years'."""
+    only = hit["applies_only_to"] or ""
+    return bool(only) and not hit.get("name_must_match") and not only.startswith("named example")
+
+
 def combo_lines(hits):
     """Markdown lines for combo_check hits. Only entries still marked banned get the 'ban list' headline."""
-    if any(ban_kind(h["status"]) == "banned" for h in hits):
+    banned = [h for h in hits if ban_kind(h["status"]) == "banned"]
+    if any(not use_only(h) for h in banned):
         lines = ["**Combination check: this combination is on the government ban list.**"]
+    elif banned:
+        lines = [f"**Combination check: this medicine is on the government ban list only for: "
+                 f"{'; '.join(h['applies_only_to'] for h in banned)}.**"]
     else:
         lines = ["**Combination check: this combination was named in a government ban notice, but the list this app "
                  "holds does not show that ban in force (details below). Newer court orders or notices may be missing.**"]

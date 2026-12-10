@@ -53,6 +53,8 @@ python evaluate.py       # scores the checks on tests/eval_cases.csv
 
 These numbers come from typed and rendered cases picked by hand, not from real phone photos or real users, so real-world results will likely be lower.
 
+**Ban check on the medicine list:** of the 11,825 medicines in dmedhi/indian-medicines (uploaded Dec 2024), 53 contain a combination banned outright by the August 2024 Gazette notifications (S.O. 3285(E) to 3440(E)), and 106 more contain a combination whose 2016 ban was quashed by the Delhi High Court. Some of those 106 may have been banned again in 2018, a list this app does not hold. A hand check of all 53 found no false matches (3 eye drops count only if the dataset's "Zinc" is zinc sulphate, as the ban says). Products are counted as listed in the dataset, not as on sale today. A further 31 nimesulide and letrozole products match bans that cover only some patients or uses; the app says so and they are not counted.
+
 ## Limits
 
 - One failed sample does not prove every strip in a batch is bad.
