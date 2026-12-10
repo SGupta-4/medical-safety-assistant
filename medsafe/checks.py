@@ -142,7 +142,7 @@ def find_medicine(con, text, min_score=85):
     best = None
     for line in (text or "").splitlines():
         # token_set_ratio: 'dolo 650' scored 85 against 'Algina 650 Tablet' with WRatio, 67 here.
-        m = process.extractOne(line, names, scorer=fuzz.token_set_ratio, processor=str.lower, score_cutoff=min_score)
+        m = process.extractOne(line, names, scorer=fuzz.token_set_ratio, processor=utils.default_process, score_cutoff=min_score)
         if m and (not best or m[1] > best[1]):
             best = m
     if not best:
