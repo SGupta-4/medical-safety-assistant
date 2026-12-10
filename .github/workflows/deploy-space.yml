@@ -11,6 +11,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install huggingface_hub
-      - run: hf upload SarthakGupta414/medicine-safety-assistant . . --repo-type space --exclude "tests/*" --exclude ".github/*" --commit-message "Deploy ${{ github.sha }}"
+      - run: hf upload SarthakGupta414/medical-safety-assistant . . --repo-type space --exclude "tests/*" --exclude ".github/*" --commit-message "Deploy ${{ github.sha }}"
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}

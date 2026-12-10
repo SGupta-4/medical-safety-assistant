@@ -1,5 +1,9 @@
 ---
-title: Medicine safety assistant
+title: Medical Safety Assistant
+emoji: 📈
+colorFrom: indigo
+colorTo: purple
+pinned: false
 short_description: Check Indian medicines for failed batches and banned combos
 sdk: gradio
 sdk_version: 6.33.0
