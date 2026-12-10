@@ -32,11 +32,7 @@ def combo_card(med):
     hits = checks.combo_check(con, med["composition"], med["name"])
     if not hits:
         return f"**Combination check:** {med['name']} is not on the ban lists this app holds."
-    lines = ["**Combination check: this combination is on the government ban list.**"]
-    for h in hits:
-        only = f" Applies only to: {h['applies_only_to']}." if h["applies_only_to"] else ""
-        lines.append(f"- {h['text']} ({h['notification']}; entry {h['sr']} of {h['list']}). Status: {h['status']}.{only}")
-    return "\n".join(lines)
+    return "\n".join(checks.combo_lines(hits))
 
 
 def check(image, brand, batch):
