@@ -23,6 +23,7 @@ pip install -r requirements.txt
 python -m medsafe.db     # builds data/medsafe.db (the app also does this on first start)
 python app.py            # open http://127.0.0.1:7860
 python -m pytest -q      # tests
+python evaluate.py       # scores the checks on tests/eval_cases.csv
 ```
 
 ## Data files
@@ -44,11 +45,13 @@ python -m pytest -q      # tests
 
 | Part | Measure | Result |
 | --- | --- | --- |
-| Strip reading | Exact brand / batch match, Florence-2 vs Qwen2.5-VL-7B (100 photos) | _to fill_ |
-| Batch check | Hits on 50 alert cases, false alarms on 100 safe strips | _to fill_ |
-| Combination check | Precision / recall on 100 hand-labelled medicines | _to fill_ |
+| Strip reading | Florence-2-large on 42 rendered strip images (21 clean, 21 with photo blur and glare; not real photos) | Batch read exactly 36/42; wrong medicine shown 0/42; real alerts found 13/16; about 23 s a photo on 4 CPUs |
+| Batch check | 28 typed brand + batch cases (`python evaluate.py`): 18 real alerts, 10 safe or look-alike batches | Hits 15/18, false alarms 0/10. The 3 misses are misspelt brands ("Azitral" for Azithral); changing the brand cutoff anywhere from 60 to 100 makes no difference |
+| Combination check | 24 typed brand names: 8 banned, 5 quashed bans, 11 safe or look-alike medicines | Hits 13/13, false alarms 1/11 (Letroz: letrozole is banned only for inducing ovulation, the card says so). 1 safe medicine not found ("Allegra 120" is listed as "Allegra 120mg") |
 | Hindi explanation | Clarity 1-5 from 3 Hindi speakers (30 explanations) | _to fill_ |
 | Side-effect detection | F1 on held-back 20% | _to fill_ |
+
+These numbers come from typed and rendered cases picked by hand, not from real phone photos or real users, so real-world results will likely be lower.
 
 ## Limits
 

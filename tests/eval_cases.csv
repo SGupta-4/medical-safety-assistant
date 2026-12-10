@@ -1,0 +1,53 @@
+check,brand,batch,expect,medicine,why
+batch,Telma 40,18240413,alert,,CDSCO alert 2025-10
+batch,Augmentin 625 Duo,mk 203,alert,,alert 2023-02; batch typed lower case with a space
+batch,Pan 40,22442631,alert,,alert 2023-02
+batch,Pan-D,23440762,alert,,alert 2023-07
+batch,Montair LC Kid,AFB23W73,alert,,alert 2024-08
+batch,Shelcal 500,GDXD0581,alert,,alert 2024-08
+batch,Clavam 625,22442326,alert,,alert 2023-02
+batch,Azithral 500,2408000201,alert,,alert 2025-10
+batch,Ondem 4,19440988,alert,,alert 2020-02
+batch,Thyronorm 75,AEC2864,alert,,alert 2019-01
+batch,Okacet-L,AFB8D36,alert,,alert 2019-09
+batch,Rantac RD,YCRE23010,alert,,alert 2025-07
+batch,Glimepiride 1 mg,0069,alert,,alert 2026; batch 0069 is shared with an aceclofenac alert
+batch,Pantocide,SID 2041A,alert,,Pantocid alert 2024-08; brand misspelt
+batch,Telma AM,5201874,alert,,TELMA-AM alert 2021-05; dash left out
+batch,Azitral 500,2508000965,alert,,Azithral 500 alert 2026-10; brand misspelt
+batch,Clavum 625,22442372,alert,,Clavam 625 alert 2023-05; brand misspelt
+batch,Augmentin 625,824D054,alert,,AUGMENTIN 625 DUO alert 2024-11; 'Duo' left out
+batch,Dolo 650,DOL24117,none,,made-up batch not in any alert
+batch,Crocin Advance,CR5521,none,,made-up batch
+batch,Calpol 500,X12345,none,,made-up batch
+batch,Glycomet 500 SR,GLY0921,none,,made-up batch
+batch,Augmentin 625 Duo,MK 204,none,,neighbour of alert batch MK 203
+batch,Telma 40,18240414,none,,neighbour of alert batch 18240413
+batch,Pan 40,22442632,none,,neighbour of alert batch 22442631
+batch,Clavam 625,MK 203,none,,Augmentin's alert batch on a different brand
+batch,Dolo 650,0069,none,,batch 0069 is in alerts for aceclofenac and glimepiride tablets only
+batch,Telmikind 40,18240413,none,,Telma 40's alert batch on a different brand
+combo,Alerid D,,banned,Alerid-D Tablet,cetirizine + phenylephrine: 2024 Gazette entry 102
+combo,Alerid Cold,,banned,Alerid Cold Tablet,cetirizine + paracetamol + phenylephrine: 2024 entry 101
+combo,Okacet Cold,,banned,Okacet Cold Tablet,same mix as Alerid Cold
+combo,Allercet Cold,,banned,Allercet Cold Tablet,levocetirizine + phenylephrine + paracetamol: 2024 entry 104
+combo,Anafortan 25 mg/300 mg Tablet,,banned,Anafortan 25 mg/300 mg Tablet,camylofin 25 mg + paracetamol 300 mg: 2024 entry 128
+combo,Flavospas O,,banned,Flavospas O 200 mg/200 mg Tablet,ofloxacin + flavoxate: 2024 entry 56
+combo,Lecope AD,,banned,Lecope-AD Tablet,levocetirizine + ambroxol + phenylephrine: 2024 entry 107
+combo,Histo Calamine Lotion,,banned,Histo Calamine Lotion,calamine + diphenhydramine + aloe + glycerine + camphor: 2024 entry 28
+combo,Nocold Tablet,,not_in_force,Nocold Tablet,CDSCO 2016 entries 341/350; quashed by Delhi High Court
+combo,Piriton Expectorant,,not_in_force,Piriton Expectorant,CDSCO entry 261; quashed
+combo,Nizonide O,,not_in_force,Nizonide-O Tablet,CDSCO entry 149; quashed
+combo,Panthor DX Syrup,,not_in_force,Panthor DX Syrup,CDSCO entry 353; quashed
+combo,Adglim MP 2,,not_in_force,Adglim MP 2mg/500mg/15mg Tablet,CDSCO entry 206; quashed
+combo,Crocin Advance,,none,Crocin Advance 500mg Tablet,paracetamol alone
+combo,Pan 40,,none,PAN 40 Tablet,pantoprazole alone
+combo,Azithral 500,,none,Azithral 500 Tablet,azithromycin alone
+combo,Allegra 120,,none,Allegra 120mg Tablet,fexofenadine alone
+combo,Telma 40,,none,Telma 40 Tablet,telmisartan alone
+combo,Augmentin 625 Duo,,none,Augmentin 625 Duo Tablet,"ban entry 145 is amoxycillin 250 mg + clavulanic acid 62.5 mg; this is 500/125"
+combo,Augmentin 375,,none,Augmentin 375 Tablet,"250/125, not the banned 250/62.5"
+combo,Aceclo Plus,,none,Aceclo Plus Tablet,aceclofenac + paracetamol is banned only as SR; this is a plain tablet
+combo,Anafortan Syrup,,none,Anafortan Syrup,camylofin + paracetamol ban names 25/300 mg tablets only
+combo,Okacet,,none,Okacet Tablet,cetirizine alone; looks like Okacet Cold
+combo,Letroz,,none,Letroz Tablet,letrozole is banned only for inducing ovulation; the medicine itself is legal

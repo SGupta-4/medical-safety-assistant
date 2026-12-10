@@ -88,6 +88,7 @@ def test_find_and_explain(con):
     assert "Fever" in english and hindi == "उपयोग: बुखार।\nआम दुष्प्रभाव: जी मिचलाना।\n" + checks.ASK_HI
     assert checks.find_medicine(con, "qwertyuiop") is None
     assert checks.find_medicine(con, "Paramix 650") is None  # shares only a number
+    assert checks.find_medicine(con, "Fakeclav-625")["name"] == "Fakeclav 625 Tablet"  # dash typed, space in the list
 
 
 # Text as Florence-2 reads it off a strip photo: one printed line per line, with OCR misspellings.
