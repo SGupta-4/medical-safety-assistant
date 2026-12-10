@@ -3,6 +3,7 @@ import gradio as gr
 
 from medsafe import checks
 from medsafe.db import DB_PATH, build
+from medsafe.models import read_strip, speak_hindi  # loads the photo model at start, as ZeroGPU needs
 
 if not DB_PATH.exists():
     build()
@@ -39,7 +40,6 @@ def check(image, brand, batch):
     note = ""
     if image is not None:
         try:
-            from medsafe.models import read_strip
             text = read_strip(image)
             brand, batch = brand or text, batch or checks.extract_batch(text)
             note = f"Read from photo: `{' / '.join(text.splitlines())}`\n\n"
@@ -51,7 +51,6 @@ def check(image, brand, batch):
         english, hindi = checks.explain(med)
         explanation = f"**{med['name']}**\n\n" + (f"{hindi}\n\n_(machine-written Hindi)_\n\n" if hindi else "") + english
         if hindi:
-            from medsafe.models import speak_hindi
             audio = speak_hindi(hindi)
     footer = f"\n\n**{checks.ASK}**"
     return note + batch_card(brand, batch) + footer, combo_card(med) + footer, explanation + footer, audio
