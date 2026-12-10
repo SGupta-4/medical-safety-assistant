@@ -68,7 +68,9 @@ def batch_check(con, brand, batch, min_score=90):
     hits = []
     for r in rows:
         # token_set_ratio finds a short brand inside a long product name: 1728/1728 real alert rows vs 1568 for WRatio.
-        score = fuzz.token_set_ratio(brand, str(r["brand"]), processor=utils.default_process) if brand else None
+        # Photo text: score each line alone, so one misspelt word elsewhere on the strip can't hide the alert.
+        score = max(fuzz.token_set_ratio(b, str(r["brand"]), processor=utils.default_process)
+                    for b in brand.splitlines()) if brand else None
         if score is None or score >= min_score:
             hits.append({**dict(r), "brand_score": score})
     return hits
@@ -133,12 +135,16 @@ def combo_lines(hits):
     return lines
 
 
-def find_medicine(con, text, min_score=80):
-    """Best medicine-name match for typed text or text read off a strip, or None."""
+def find_medicine(con, text, min_score=85):
+    """Best medicine-name match for typed text or text read off a strip (one line at a time), or None.
+    min_score 85: any strip line with the word 'tablet' scores 80 against short names like 'O2 Tablet'."""
     names = [r[0] for r in con.execute("SELECT name FROM medicines")]
-    # token_set_ratio: 'dolo 650' scored 85 against 'Algina 650 Tablet' with WRatio, 67 here.
-    best = process.extractOne(text, names, scorer=fuzz.token_set_ratio, processor=str.lower,
-                              score_cutoff=min_score) if text else None
+    best = None
+    for line in (text or "").splitlines():
+        # token_set_ratio: 'dolo 650' scored 85 against 'Algina 650 Tablet' with WRatio, 67 here.
+        m = process.extractOne(line, names, scorer=fuzz.token_set_ratio, processor=str.lower, score_cutoff=min_score)
+        if m and (not best or m[1] > best[1]):
+            best = m
     if not best:
         return None
     return dict(con.execute("SELECT * FROM medicines WHERE name = ?", (best[0],)).fetchone())

@@ -7,12 +7,12 @@ from medsafe import checks, db
 
 # Made-up rows for tests only; not real alerts or bans.
 MEDICINES = pd.DataFrame({
-    "name": ["Testocet 500 Tablet", "Fakeclav 625 Tablet", "Paramix Cold Tablet"],
+    "name": ["Testocet 500 Tablet", "Fakeclav 625 Tablet", "Paramix Cold Tablet", "O2 Tablet"],
     "composition": ["Paracetamol (500mg)", "Amoxycillin (500mg) + Clavulanic Acid (125mg)",
-                    "Paracetamol (325mg) + Cetirizine (5mg)"],
-    "uses": ["Fever", "Bacterial infections", "Common cold"],
-    "side_effects": ["Nausea", "Diarrhea", "Sleepiness"],
-    "image_url": ["", "", ""],
+                    "Paracetamol (325mg) + Cetirizine (5mg)", "Ofloxacin (200mg) + Ornidazole (500mg)"],
+    "uses": ["Fever", "Bacterial infections", "Common cold", "Diarrhea"],
+    "side_effects": ["Nausea", "Diarrhea", "Sleepiness", "Nausea"],
+    "image_url": ["", "", "", ""],
 })
 ALERTS = pd.DataFrame({
     "brand": [None, "Other Brand", None],
@@ -88,6 +88,18 @@ def test_find_and_explain(con):
     assert "Fever" in english and hindi == "उपयोग: बुखार।\nआम दुष्प्रभाव: जी मिचलाना।\n" + checks.ASK_HI
     assert checks.find_medicine(con, "qwertyuiop") is None
     assert checks.find_medicine(con, "Paramix 650") is None  # shares only a number
+
+
+# Text as Florence-2 reads it off a strip photo: one printed line per line, with OCR misspellings.
+STRIP = "TESTOCET 500\nParacetaml Tablets IP 500 mg\nEach tablet contains the stated active ingredient(s).\nB.No. TC2401A MFG. 03/2026"
+
+
+def test_photo_text_finds_brand_and_alert(con):
+    assert checks.find_medicine(con, STRIP)["name"] == "Testocet 500 Tablet"
+    hits = checks.batch_check(con, STRIP, checks.extract_batch(STRIP))
+    assert [h["manufacturer"] for h in hits] == ["Example Pharma"]  # one misspelt word no longer hides the alert
+    unlisted = STRIP.replace("TESTOCET 500", "DOLO-650")
+    assert checks.find_medicine(con, unlisted) is None  # not "O2 Tablet" via the shared word "tablet"
 
 
 def test_report_draft_never_advises_stopping():

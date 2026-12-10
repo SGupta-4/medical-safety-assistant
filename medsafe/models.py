@@ -1,7 +1,7 @@
 """Small CPU models for the live app, loaded on first use so the checks run without them."""
 from functools import cache
 
-OCR_MODEL = "florence-community/Florence-2-base"  # native-transformers copy of microsoft/Florence-2-base (MIT)
+OCR_MODEL = "florence-community/Florence-2-large"  # native-transformers copy of microsoft/Florence-2-large (MIT); read 36/42 test batches vs 23/42 for base, ~2x slower
 TTS_MODEL = "facebook/mms-tts-hin"  # CC BY-NC 4.0: non-commercial use only
 
 
