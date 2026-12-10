@@ -21,9 +21,14 @@ ALERTS = pd.DataFrame({
     "date": ["2026-10-15", "2026-11-02"],
 })
 BANNED = pd.DataFrame({
-    "ingredients": ["Cetirizine + Paracetamol", "Amoxycillin (250mg) + Clavulanic Acid (125mg)"],
-    "notice": ["Test notice 1", "Test notice 2"],
-    "date": ["2024-08-12", "2024-08-12"],
+    "sr": [1, 2, 3],
+    "text": ["Test ban 1", "Test ban 2", "Test class ban: vitamins with analgesics"],
+    "notification": ["Test notice 1", "Test notice 2", "Test notice 3"],
+    "date": ["2024-08-12", "2024-08-12", "1983-07-23"],
+    "status": ["banned", "banned", "banned"],
+    "applies_only_to": ["", "injection", ""],
+    "name_must_match": ["", "injection", ""],
+    "ingredients": ["Cetirizine + Paracetamol", "Amoxycillin (250mg) + Clavulanic Acid (125mg)", None],
 })
 
 
@@ -60,9 +65,16 @@ def test_batch_check(con):
 
 def test_combo_check(con):
     assert len(checks.combo_check(con, "Paracetamol (325mg) + Cetirizine (5mg)")) == 1  # any-strength ban
-    assert checks.combo_check(con, "Amoxycillin (500mg) + Clavulanic Acid (125mg)") == []  # strength differs
-    assert len(checks.combo_check(con, "Amoxycillin (250mg) + Clavulanic Acid (125mg)")) == 1
+    assert checks.combo_check(con, "Amoxycillin (500mg) + Clavulanic Acid (125mg)", "X Injection") == []  # strength differs
+    amox = "Amoxycillin (250mg) + Clavulanic Acid (125mg)"
+    assert len(checks.combo_check(con, amox, "Fakeclav 375 Injection")) == 1
+    assert checks.combo_check(con, amox, "Fakeclav 375 Tablet") == []  # ban covers the injection only
     assert checks.combo_check(con, "Paracetamol (500mg)") == []
+    assert checks.combo_check(con, "") == []  # class-ban row with no ingredients never matches
+
+
+def test_aliases():
+    assert checks.ingredient_key("Vitamin B6 (Pyridoxine) (10mg) + Thyroxine (100mcg)") == "pyridoxine|thyroxine"
 
 
 def test_find_and_explain(con):

@@ -38,9 +38,10 @@ def load_alerts(path):
 
 def load_banned(path):
     # One row per banned combination, written like the medicine data: "Aceclofenac (50mg) + Paracetamol (125mg)".
-    # Leave out the brackets to ban the combination at any strength.
+    # Leave out the brackets to ban the combination at any strength. Rows with no ingredients
+    # (drug classes, conditions, lifted bans) are kept for reference but never match.
     df = pd.read_csv(path)
-    df["ingredient_key"] = df["ingredients"].map(ingredient_key)
+    df["ingredient_key"] = df["ingredients"].dropna().map(ingredient_key)
     return df
 
 

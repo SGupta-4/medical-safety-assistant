@@ -30,7 +30,7 @@ python -m pytest -q      # tests
 | File | What | Where it comes from |
 | --- | --- | --- |
 | `data/medicines_watch.csv` | Failed-quality (NSQ) alerts | [Medicines Watch](https://www.oquilia.com/data/medicines-watch), CC BY 4.0. Check the column names against `ALERT_COLUMNS` in `medsafe/db.py`. |
-| `data/banned_fdc.csv` | Banned combinations, one per row: `ingredients,notice,date` | Typed from the [CDSCO FDC page](https://cdsco.gov.in/opencms/opencms/en/Drugs/FDC/) and gazette notices. Write ingredients like `Aceclofenac (50mg) + Paracetamol (125mg)`; leave out the brackets to ban every strength. |
+| `data/banned_fdc.csv` | CDSCO list of drugs banned under Section 26A (444 entries, up to 08.06.2017), one row per combination | Built from CDSCO's "List of drugs prohibited for manufacture and sale" PDF. `text` is the entry as printed; `ingredients` is the same in the medicine dataset's spelling (empty for drug classes and lifted bans, which can't be matched by ingredients); `status` keeps the PDF's footnotes (entries 96-439 were quashed by the Delhi High Court in 2016); `name_must_match` limits a form-only ban (e.g. injection) to medicines of that form; `check_note` marks entries where the PDF itself looks wrong. Bans after June 2017 (2018, 2024) are not in it yet. |
 | medicine list | 11,825 medicines: name, composition, uses, side effects | [dmedhi/indian-medicines](https://hf.co/datasets/dmedhi/indian-medicines), downloaded at build time |
 
 ## How it works
@@ -54,7 +54,8 @@ python -m pytest -q      # tests
 
 - One failed sample does not prove every strip in a batch is bad.
 - The check is only as fresh as the newest alert file; the app shows its date.
-- Ingredient spellings are matched as written (Amoxycillin vs Amoxicillin do not match yet).
+- Ingredient spellings must match the medicine dataset's; `ALIASES` in `medsafe/checks.py` covers the known variants.
+- Class bans ("vitamins with analgesics", "analgin with any other drug") are listed but not checked automatically.
 - MMS-TTS Hindi is CC BY-NC 4.0: non-commercial use only.
 
 ## Data credits

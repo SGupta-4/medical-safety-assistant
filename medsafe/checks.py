@@ -9,6 +9,13 @@ ASK = "Show this to your pharmacist or doctor."
 
 BATCH_RE = re.compile(r"\b(?:B\.?\s*No|Batch(?:\s*No)?|Lot(?:\s*No)?)\s*\.?\s*[:\-]?\s*(?=[A-Z\-/]*\d)([A-Z0-9][A-Z0-9\-/]{2,})", re.I)
 PART_RE = re.compile(r"^(.*?)\s*\(([^)]*)\)\s*$")
+# Dataset names with brackets, slashes or a second spelling -> the plain name the ban list uses.
+ALIASES = {
+    "vitamin b6 (pyridoxine)": "pyridoxine", "thiamine(vitamin b1)": "thiamine",
+    "clioquinol (iodochlorhydroxyquin)": "clioquinol", "lidocaine/lignocaine": "lidocaine",
+    "methylcobalamin/mecobalamin": "methylcobalamin", "milk of magnesia": "magnesium hydroxide",
+    "zinc sulfate": "zinc sulphate", "zinc sulphate monohydrate": "zinc sulphate",
+}
 
 
 def norm(text):
@@ -32,8 +39,8 @@ def parse_ingredients(composition):
             continue
         m = PART_RE.match(part)
         name, strength = (m.group(1), m.group(2).replace(" ", "").lower()) if m else (part, None)
-        # shortcut: spelling variants (Amoxycillin/Amoxicillin) don't match yet; the week-4 Qwen normalisation fixes that.
-        out.append((name.lower(), strength))
+        # shortcut: only the spelling variants in ALIASES match; extend it when a new ban list adds names.
+        out.append((ALIASES.get(name.lower(), name.lower()), strength))
     return sorted(out)
 
 
@@ -66,14 +73,18 @@ def batch_check(con, brand, batch, min_score=90):
     return hits
 
 
-def combo_check(con, composition):
-    """Ban notices whose combination matches these ingredients (and strengths, where the ban names them)."""
+def combo_check(con, composition, name=""):
+    """Ban entries whose combination matches these ingredients (and strengths, where the ban names them).
+    A ban limited to one form (e.g. injection) matches only when the medicine name shows that form."""
     mine = parse_ingredients(composition)
     rows = con.execute("SELECT * FROM banned WHERE ingredient_key = ?",
                        ("|".join(n for n, _ in mine),)).fetchall()
     hits = []
     for r in rows:
         banned = parse_ingredients(r["ingredients"])
+        form = r["name_must_match"]
+        if form and not re.search(form, name, re.I):
+            continue
         if all(s is None or s == m for (_, s), (_, m) in zip(banned, mine)):
             hits.append(dict(r))
     return hits
