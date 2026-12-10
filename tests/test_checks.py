@@ -150,3 +150,14 @@ def test_one_banned_entry_sets_the_headline():
     hits = [{"status": s, "text": "T", "notification": "N", "sr": 1, "list": "L", "applies_only_to": ""}
             for s in ("quashed by Delhi High Court", "banned")]
     assert "on the government ban list" in checks.combo_lines(hits)[0]
+
+
+def test_use_only_ban_gets_its_own_headline():
+    hit = {"status": "banned", "text": "T", "notification": "N", "sr": 1, "list": "L",
+           "applies_only_to": "children below 12 years", "name_must_match": None}
+    assert checks.combo_lines([hit])[0] == ("**Combination check: this medicine is on the government ban list only for: "
+                                            "children below 12 years.**")
+    form_checked = {**hit, "applies_only_to": "injection", "name_must_match": "injection"}  # the name already showed the form
+    assert "only for" not in checks.combo_lines([form_checked])[0]
+    assert "only for" not in checks.combo_lines([hit, {**hit, "applies_only_to": ""}])[0]  # a full ban wins
+    assert checks.ingredient_key("Naphazoline (0.056% w/v) + Zinc (0.12% w/v)") == "naphazoline|zinc sulphate"
