@@ -1,0 +1,6 @@
+pandas
+pyarrow
+rapidfuzz
+gradio
+torch
+transformers>=5

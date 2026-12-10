@@ -1,0 +1,79 @@
+import pandas as pd
+import pytest
+
+from medsafe import checks, db
+
+# Made-up rows for tests only; not real alerts or bans.
+MEDICINES = pd.DataFrame({
+    "name": ["Testocet 500 Tablet", "Fakeclav 625 Tablet", "Paramix Cold Tablet"],
+    "composition": ["Paracetamol (500mg)", "Amoxycillin (500mg) + Clavulanic Acid (125mg)",
+                    "Paracetamol (325mg) + Cetirizine (5mg)"],
+    "uses": ["Fever", "Bacterial infections", "Common cold"],
+    "side_effects": ["Nausea", "Diarrhea", "Sleepiness"],
+    "image_url": ["", "", ""],
+})
+ALERTS = pd.DataFrame({
+    "brand_name": ["TESTOCET-500", "Other Brand"],
+    "batch_no": ["TC-2401 A", "TC2401A"],
+    "manufacturer": ["Example Pharma", "Elsewhere Ltd"],
+    "reason": ["Dissolution failed", "Assay failed"],
+    "lab": ["CDL Kolkata", "State lab"],
+    "date": ["2026-10-15", "2026-11-02"],
+})
+BANNED = pd.DataFrame({
+    "ingredients": ["Cetirizine + Paracetamol", "Amoxycillin (250mg) + Clavulanic Acid (125mg)"],
+    "notice": ["Test notice 1", "Test notice 2"],
+    "date": ["2024-08-12", "2024-08-12"],
+})
+
+
+@pytest.fixture
+def con(tmp_path):
+    MEDICINES.to_parquet(tmp_path / "m.parquet")
+    ALERTS.to_csv(tmp_path / "a.csv", index=False)
+    BANNED.to_csv(tmp_path / "b.csv", index=False)
+    db.build(tmp_path / "a.csv", tmp_path / "b.csv", tmp_path / "t.db", tmp_path / "m.parquet")
+    return checks.connect(tmp_path / "t.db")
+
+
+def test_norm_and_extract_batch():
+    assert checks.norm("tc-2401 a") == "TC2401A"
+    assert checks.extract_batch("Mfd by X  B.No. TC2401A  Exp 09/27") == "TC2401A"
+    assert checks.extract_batch("Batch No: AB-77/9 MFG") == "AB-77/9"
+    assert checks.extract_batch("LOT X12345") == "X12345"
+    assert checks.extract_batch("no batch here") is None
+
+
+def test_parse_ingredients_order_free():
+    a = checks.ingredient_key("Paracetamol (500mg) + Cetirizine (5mg)")
+    assert a == checks.ingredient_key("Cetirizine (5 mg) +  Paracetamol (500mg)") == "cetirizine|paracetamol"
+    assert checks.parse_ingredients("Cetirizine + Paracetamol") == [("cetirizine", None), ("paracetamol", None)]
+
+
+def test_batch_check(con):
+    hits = checks.batch_check(con, "Testocet 500", "tc 2401-a")
+    assert [h["manufacturer"] for h in hits] == ["Example Pharma"]
+    assert checks.batch_check(con, "Testocet 500", "ZZ999") == []      # safe strip
+    assert len(checks.batch_check(con, "", "TC2401A")) == 2            # no brand: all, unconfirmed
+    assert checks.newest_alert(con) == "2026-11-02"
+
+
+def test_combo_check(con):
+    assert len(checks.combo_check(con, "Paracetamol (325mg) + Cetirizine (5mg)")) == 1  # any-strength ban
+    assert checks.combo_check(con, "Amoxycillin (500mg) + Clavulanic Acid (125mg)") == []  # strength differs
+    assert len(checks.combo_check(con, "Amoxycillin (250mg) + Clavulanic Acid (125mg)")) == 1
+    assert checks.combo_check(con, "Paracetamol (500mg)") == []
+
+
+def test_find_and_explain(con):
+    med = checks.find_medicine(con, "testocet 500")
+    assert med["name"] == "Testocet 500 Tablet"
+    english, hindi = checks.explain(med)
+    assert "Fever" in english and hindi is None
+    assert checks.find_medicine(con, "qwertyuiop") is None
+    assert checks.find_medicine(con, "Paramix 650") is None  # shares only a number
+
+
+def test_report_draft_never_advises_stopping():
+    text = checks.report_draft("Testocet 500", "rash on arms", "2026-12-01")
+    assert "rash on arms" in text and checks.ASK in text and "stop" not in text.lower()

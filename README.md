@@ -1,0 +1,62 @@
+---
+title: Medicine safety assistant
+sdk: gradio
+app_file: app.py
+---
+
+# Medicine safety assistant
+
+Take one photo of a medicine strip (or type the brand and batch) and get three answers:
+
+1. **Batch check:** did this batch fail a government quality test? Which lab found it, and when?
+2. **Combination check:** is this mix of ingredients on India's ban lists?
+3. **What it is for:** a short explanation, in Hindi with audio once the Hindi text is generated.
+
+A fourth tab turns a side-effect complaint (Hindi, Hinglish or English) into a draft report the person sends to PvPI themselves.
+
+The app never gives doses and never tells anyone to stop a medicine. Every result ends with "Show this to your pharmacist or doctor."
+
+## Run it
+
+```bash
+pip install -r requirements.txt
+python -m medsafe.db     # builds data/medsafe.db (the app also does this on first start)
+python app.py            # open http://127.0.0.1:7860
+python -m pytest -q      # tests
+```
+
+## Data files
+
+| File | What | Where it comes from |
+| --- | --- | --- |
+| `data/medicines_watch.csv` | Failed-quality (NSQ) alerts | [Medicines Watch](https://www.oquilia.com/data/medicines-watch), CC BY 4.0. Check the column names against `ALERT_COLUMNS` in `medsafe/db.py`. |
+| `data/banned_fdc.csv` | Banned combinations, one per row: `ingredients,notice,date` | Typed from the [CDSCO FDC page](https://cdsco.gov.in/opencms/opencms/en/Drugs/FDC/) and gazette notices. Write ingredients like `Aceclofenac (50mg) + Paracetamol (125mg)`; leave out the brackets to ban every strength. |
+| medicine list | 11,825 medicines: name, composition, uses, side effects | [dmedhi/indian-medicines](https://hf.co/datasets/dmedhi/indian-medicines), downloaded at build time |
+
+## How it works
+
+- `medsafe/checks.py`: the checks as plain functions (batch-number extraction, fuzzy brand matching with rapidfuzz, ingredient-set matching, report draft).
+- `medsafe/models.py`: Florence-2-base reads the strip, MMS-TTS speaks Hindi. Both run on CPU and load on first use.
+- `medsafe/db.py`: loads the three sources into one SQLite file.
+- `app.py`: the Gradio screen.
+
+## Results
+
+| Part | Measure | Result |
+| --- | --- | --- |
+| Strip reading | Exact brand / batch match, Florence-2 vs Qwen2.5-VL-7B (100 photos) | _to fill_ |
+| Batch check | Hits on 50 alert cases, false alarms on 100 safe strips | _to fill_ |
+| Combination check | Precision / recall on 100 hand-labelled medicines | _to fill_ |
+| Hindi explanation | Clarity 1-5 from 3 Hindi speakers (30 explanations) | _to fill_ |
+| Side-effect detection | F1 on held-back 20% | _to fill_ |
+
+## Limits
+
+- One failed sample does not prove every strip in a batch is bad.
+- The check is only as fresh as the newest alert file; the app shows its date.
+- Ingredient spellings are matched as written (Amoxycillin vs Amoxicillin do not match yet).
+- MMS-TTS Hindi is CC BY-NC 4.0: non-commercial use only.
+
+## Data credits
+
+Quality alerts: Medicines Watch by Oquilia (CC BY 4.0). Medicine list: dmedhi/indian-medicines. Ban lists: CDSCO.

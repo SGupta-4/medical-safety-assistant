@@ -1,0 +1,72 @@
+"""Build data/medsafe.db from the three sources. Run: python -m medsafe.db"""
+import sqlite3
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+from medsafe.checks import ingredient_key, norm
+
+DATA = Path(__file__).resolve().parent.parent / "data"
+DB_PATH = DATA / "medsafe.db"
+MEDICINES_URL = "https://huggingface.co/datasets/dmedhi/indian-medicines/resolve/main/data/train-00000-of-00001.parquet"
+
+# Our field -> column name in the Medicines Watch CSV.
+# The download is blocked from where this was written, so check these against the real header once.
+ALERT_COLUMNS = {
+    "brand": "brand_name",
+    "batch": "batch_no",
+    "manufacturer": "manufacturer",
+    "reason": "reason",
+    "lab": "lab",
+    "date": "date",
+}
+
+
+def load_alerts(path):
+    raw = pd.read_csv(path)
+    missing = [c for c in ALERT_COLUMNS.values() if c not in raw.columns]
+    if missing:
+        sys.exit(f"Alerts CSV is missing {missing}. Its columns are: {list(raw.columns)}\n"
+                 f"Edit ALERT_COLUMNS in medsafe/db.py to match.")
+    df = raw[list(ALERT_COLUMNS.values())].set_axis(list(ALERT_COLUMNS), axis=1)
+    df = df.dropna(subset=["batch"])
+    df["batch_norm"] = df["batch"].map(norm)
+    df["date"] = pd.to_datetime(df["date"], errors="coerce", format="mixed").dt.date.astype("string")
+    return df
+
+
+def load_banned(path):
+    # One row per banned combination, written like the medicine data: "Aceclofenac (50mg) + Paracetamol (125mg)".
+    # Leave out the brackets to ban the combination at any strength.
+    df = pd.read_csv(path)
+    df["ingredient_key"] = df["ingredients"].map(ingredient_key)
+    return df
+
+
+def load_medicines(src=MEDICINES_URL):
+    df = pd.read_parquet(src).drop(columns="image_url")
+    df["ingredient_key"] = df["composition"].map(ingredient_key)
+    if "hindi" not in df:
+        df["hindi"] = None  # filled in week 5 by the translation notebook
+    return df
+
+
+def build(alerts_csv=DATA / "medicines_watch.csv", banned_csv=DATA / "banned_fdc.csv",
+          db_path=DB_PATH, medicines_src=MEDICINES_URL):
+    tables = {"medicines": load_medicines(medicines_src), "banned": load_banned(banned_csv)}
+    if Path(alerts_csv).exists():
+        tables["alerts"] = load_alerts(alerts_csv)
+    else:
+        print(f"No {alerts_csv}: batch check will be empty until you download Medicines Watch.")
+        tables["alerts"] = pd.DataFrame(columns=[*ALERT_COLUMNS, "batch_norm"])
+    with sqlite3.connect(db_path) as con:
+        for name, df in tables.items():
+            df.to_sql(name, con, if_exists="replace", index=False)
+            print(f"{name}: {len(df)} rows")
+        con.execute("CREATE INDEX IF NOT EXISTS alerts_batch ON alerts(batch_norm)")
+        con.execute("CREATE INDEX IF NOT EXISTS banned_key ON banned(ingredient_key)")
+
+
+if __name__ == "__main__":
+    build()
