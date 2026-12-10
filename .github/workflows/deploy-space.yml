@@ -1,0 +1,16 @@
+# Copies the app to the Hugging Face Space after every merge.
+# Needs a GitHub secret HF_TOKEN: a Hugging Face token with write access to the Space.
+name: Deploy to Hugging Face Space
+on:
+  push:
+    branches: [agbranch/zen-mendel-aqi7rp]
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install huggingface_hub
+      - run: hf upload SarthakGupta414/medicine-safety-assistant . . --repo-type space --exclude "tests/*" --exclude ".github/*" --commit-message "Deploy ${{ github.sha }}"
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}

@@ -1,7 +1,13 @@
 ---
 title: Medicine safety assistant
+short_description: Check Indian medicines for failed batches and banned combos
 sdk: gradio
+sdk_version: 6.33.0
+python_version: "3.13"
 app_file: app.py
+preload_from_hub:
+  - florence-community/Florence-2-large
+  - facebook/mms-tts-hin
 ---
 
 # Medicine safety assistant
@@ -13,6 +19,8 @@ Take one photo of a medicine strip (or type the brand and batch) and get three a
 3. **What it is for:** a short explanation, in Hindi with audio once the Hindi text is generated.
 
 A fourth tab turns a side-effect complaint (Hindi, Hinglish or English) into a draft report the person sends to PvPI themselves.
+
+**This is not medical advice.** The app only checks public government lists, which can be incomplete or out of date.
 
 The app never gives doses and never tells anyone to stop a medicine. Every result ends with "Show this to your pharmacist or doctor."
 
@@ -36,7 +44,7 @@ python -m pytest -q      # tests
 ## How it works
 
 - `medsafe/checks.py`: the checks as plain functions (batch-number extraction, fuzzy brand matching with rapidfuzz, ingredient-set matching, report draft).
-- `medsafe/models.py`: Florence-2-base reads the strip, MMS-TTS speaks Hindi. Both run on CPU and load on first use.
+- `medsafe/models.py`: Florence-2-large reads the strip, MMS-TTS speaks Hindi. Both run on CPU and load on first use.
 - `medsafe/db.py`: loads the three sources into one SQLite file.
 - `app.py`: the Gradio screen.
 
