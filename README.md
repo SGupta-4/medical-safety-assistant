@@ -30,7 +30,7 @@ python -m pytest -q      # tests
 | File | What | Where it comes from |
 | --- | --- | --- |
 | `data/medicines_watch.csv` | Failed-quality (NSQ) alerts | [Medicines Watch](https://www.oquilia.com/data/medicines-watch), CC BY 4.0. Column mapping is `ALERT_COLUMNS` in `medsafe/db.py`; its fixed-dose-combination ban rows are skipped by the batch check. |
-| `data/banned_fdc.csv` | CDSCO list of drugs banned under Section 26A (444 entries, up to 08.06.2017), one row per combination | Built from CDSCO's "List of drugs prohibited for manufacture and sale" PDF. `text` is the entry as printed; `ingredients` is the same in the medicine dataset's spelling (empty for drug classes and lifted bans, which can't be matched by ingredients); `status` keeps the PDF's footnotes (entries 96-439 were quashed by the Delhi High Court in 2016); `name_must_match` limits a form-only ban (e.g. injection) to medicines of that form; `check_note` marks entries where the PDF itself looks wrong. Bans after June 2017 (2018, 2024) are not in it yet. |
+| `data/banned_fdc.csv` | Drugs banned under Section 26A, one row per combination: the CDSCO list (444 entries, up to 08.06.2017), the 156 FDCs banned on 12.08.2024 (S.O. 3285(E)-3440(E)) and the 16 banned in 2026 (S.O. 3068(E)-3083(E)) | `list` says which source a row comes from. The CDSCO rows are built from CDSCO's "List of drugs prohibited for manufacture and sale" PDF; the 2024 and 2026 rows are built from the Gazette of India notifications themselves. `text` is the entry as printed; `ingredients` is the same in the medicine dataset's spelling (empty for drug classes and lifted bans, which can't be matched by ingredients); `status` keeps the PDF's footnotes (entries 96-439 were quashed by the Delhi High Court in 2016); `name_must_match` limits a form-only ban (e.g. injection) to medicines of that form; `check_note` marks entries where the PDF itself looks wrong. The 2018 re-ban of 328 FDCs (S.O. 4379(E)-4706(E)) and the 2023 ban of 14 are not in it yet: no government copy of those lists was available. |
 | medicine list | 11,825 medicines: name, composition, uses, side effects | [dmedhi/indian-medicines](https://hf.co/datasets/dmedhi/indian-medicines), downloaded at build time |
 
 ## How it works
@@ -60,4 +60,4 @@ python -m pytest -q      # tests
 
 ## Data credits
 
-Quality alerts: Medicines Watch by Oquilia (CC BY 4.0). Medicine list: dmedhi/indian-medicines. Ban lists: CDSCO.
+Quality alerts: Medicines Watch by Oquilia (CC BY 4.0). Medicine list: dmedhi/indian-medicines. Ban lists: CDSCO and the Gazette of India.

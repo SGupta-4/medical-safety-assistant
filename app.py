@@ -35,7 +35,7 @@ def combo_card(med):
     lines = ["**Combination check: this combination is on the government ban list.**"]
     for h in hits:
         only = f" Applies only to: {h['applies_only_to']}." if h["applies_only_to"] else ""
-        lines.append(f"- Entry {h['sr']}: {h['text']} ({h['notification']}). Status: {h['status']}.{only}")
+        lines.append(f"- {h['text']} ({h['notification']}; entry {h['sr']} of {h['list']}). Status: {h['status']}.{only}")
     return "\n".join(lines)
 
 
