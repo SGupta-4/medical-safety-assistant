@@ -12,14 +12,15 @@ DB_PATH = DATA / "medsafe.db"
 MEDICINES_URL = "https://huggingface.co/datasets/dmedhi/indian-medicines/resolve/main/data/train-00000-of-00001.parquet"
 
 # Our field -> column name in the Medicines Watch CSV.
-# The download is blocked from where this was written, so check these against the real header once.
 ALERT_COLUMNS = {
-    "brand": "brand_name",
-    "batch": "batch_no",
+    "brand": "brand",
+    "product": "product",
+    "batch": "batch",
     "manufacturer": "manufacturer",
     "reason": "reason",
-    "lab": "lab",
+    "lab": "reported_by",
     "date": "date",
+    "source": "source",
 }
 
 
@@ -30,9 +31,10 @@ def load_alerts(path):
         sys.exit(f"Alerts CSV is missing {missing}. Its columns are: {list(raw.columns)}\n"
                  f"Edit ALERT_COLUMNS in medsafe/db.py to match.")
     df = raw[list(ALERT_COLUMNS.values())].set_axis(list(ALERT_COLUMNS), axis=1)
-    df = df.dropna(subset=["batch"])
+    df = df[df["source"] != "fdc-ban"].dropna(subset=["batch"])  # ban rows have no batch; the ban list covers them
+    # Most rows leave brand empty and name the medicine in product, e.g. "Paracetamol Tablets (WINCOLD Z)".
+    df["brand"] = (df["brand"].fillna("") + " " + df["product"].fillna("")).str.strip()
     df["batch_norm"] = df["batch"].map(norm)
-    df["date"] = pd.to_datetime(df["date"], errors="coerce", format="mixed").dt.date.astype("string")
     return df
 
 

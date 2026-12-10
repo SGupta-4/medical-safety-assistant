@@ -29,7 +29,7 @@ python -m pytest -q      # tests
 
 | File | What | Where it comes from |
 | --- | --- | --- |
-| `data/medicines_watch.csv` | Failed-quality (NSQ) alerts | [Medicines Watch](https://www.oquilia.com/data/medicines-watch), CC BY 4.0. Check the column names against `ALERT_COLUMNS` in `medsafe/db.py`. |
+| `data/medicines_watch.csv` | Failed-quality (NSQ) alerts | [Medicines Watch](https://www.oquilia.com/data/medicines-watch), CC BY 4.0. Column mapping is `ALERT_COLUMNS` in `medsafe/db.py`; its fixed-dose-combination ban rows are skipped by the batch check. |
 | `data/banned_fdc.csv` | CDSCO list of drugs banned under Section 26A (444 entries, up to 08.06.2017), one row per combination | Built from CDSCO's "List of drugs prohibited for manufacture and sale" PDF. `text` is the entry as printed; `ingredients` is the same in the medicine dataset's spelling (empty for drug classes and lifted bans, which can't be matched by ingredients); `status` keeps the PDF's footnotes (entries 96-439 were quashed by the Delhi High Court in 2016); `name_must_match` limits a form-only ban (e.g. injection) to medicines of that form; `check_note` marks entries where the PDF itself looks wrong. Bans after June 2017 (2018, 2024) are not in it yet. |
 | medicine list | 11,825 medicines: name, composition, uses, side effects | [dmedhi/indian-medicines](https://hf.co/datasets/dmedhi/indian-medicines), downloaded at build time |
 

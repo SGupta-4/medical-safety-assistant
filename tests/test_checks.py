@@ -13,12 +13,14 @@ MEDICINES = pd.DataFrame({
     "image_url": ["", "", ""],
 })
 ALERTS = pd.DataFrame({
-    "brand_name": ["TESTOCET-500", "Other Brand"],
-    "batch_no": ["TC-2401 A", "TC2401A"],
-    "manufacturer": ["Example Pharma", "Elsewhere Ltd"],
-    "reason": ["Dissolution failed", "Assay failed"],
-    "lab": ["CDL Kolkata", "State lab"],
-    "date": ["2026-10-15", "2026-11-02"],
+    "brand": [None, "Other Brand", None],
+    "product": ["Paracetamol Tablets IP 500mg (TESTOCET 500)", "Assay Tablets", "Testocet + Fakeclav"],
+    "batch": ["TC-2401 A", "TC2401A", None],
+    "manufacturer": ["Example Pharma", "Elsewhere Ltd", None],
+    "reason": ["Dissolution failed", "Assay failed", "Fixed dose combination prohibited"],
+    "reported_by": ["CDL Kolkata", "State lab", None],
+    "date": ["2026-10", "2026-11-02", "2024-08-02"],
+    "source": ["cdsco-nsq", "cdsco-nsq", "fdc-ban"],
 })
 BANNED = pd.DataFrame({
     "sr": [1, 2, 3],
@@ -60,7 +62,7 @@ def test_batch_check(con):
     assert [h["manufacturer"] for h in hits] == ["Example Pharma"]
     assert checks.batch_check(con, "Testocet 500", "ZZ999") == []      # safe strip
     assert len(checks.batch_check(con, "", "TC2401A")) == 2            # no brand: all, unconfirmed
-    assert checks.newest_alert(con) == "2026-11-02"
+    assert checks.newest_alert(con) == "2026-11-02"  # the fdc-ban row is not a batch alert
 
 
 def test_combo_check(con):
