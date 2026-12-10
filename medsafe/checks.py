@@ -99,6 +99,7 @@ STATUS_TEXT = {
     "banned": "Banned by the government.",
     "quashed": "A court quashed this ban.",
     "stayed": "A court stayed this ban.",
+    "on hold": "This ban is on hold while it is reviewed.",
     "lifted": "This ban was lifted, with conditions.",
     "unclear": "Status not clear in this app's list.",
 }
@@ -109,7 +110,7 @@ def ban_kind(status):
     s = str(status).lower()
     if s == "banned" or "banned again" in s:
         return "banned"
-    for kind in ("quashed", "stayed"):
+    for kind in ("quashed", "stayed", "on hold"):
         if kind in s:
             return kind
     return "lifted" if "revoked" in s else "unclear"
