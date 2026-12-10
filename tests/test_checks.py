@@ -99,3 +99,32 @@ def test_hindi_explanation():
     assert hindi.startswith("उपयोग: दर्द से राहत, बुखार का इलाज।\nआम दुष्प्रभाव: जी मिचलाना, त्वचा पर दाने।")
     assert checks.hindi_explanation("Treatment of Fever", "Nausea Hiccups", terms) is None  # never drop a side effect
     assert checks.hindi_explanation("Treatment of", "Nausea", terms) is None
+
+
+def test_every_real_status_has_a_kind():
+    statuses = set(pd.read_csv(db.DATA / "banned_fdc.csv")["status"])
+    assert "unclear" not in {checks.ban_kind(s) for s in statuses}
+
+
+@pytest.mark.parametrize("status, kind, headline_says_ban_list", [
+    ("banned", "banned", True),
+    ("quashed by Delhi High Court on 01.12.2016; Union of India appeal pending in Supreme Court (as of this list)", "quashed", False),
+    ("quashed by Delhi High Court on 01.12.2016; banned again by S.O. 3401(E) dated 02.08.2024 (Gazette of India)", "banned", True),
+    ("stayed by Madras High Court (as of this list)", "stayed", False),
+    ("suspension revoked with conditions by G.S.R. 86(E) dated 13.02.2014", "lifted", False),
+    ("something new", "unclear", False),
+])
+def test_combo_wording_follows_status(status, kind, headline_says_ban_list):
+    assert checks.ban_kind(status) == kind
+    hit = {"status": status, "text": "Test ban", "notification": "Test notice", "sr": 1, "list": "Test list",
+           "applies_only_to": ""}
+    lines = checks.combo_lines([hit])
+    assert ("on the government ban list" in lines[0]) == headline_says_ban_list
+    assert lines[1].startswith("- " + checks.STATUS_TEXT[kind]) and status in lines[1]
+    assert "stop" not in " ".join(lines).lower()
+
+
+def test_one_banned_entry_sets_the_headline():
+    hits = [{"status": s, "text": "T", "notification": "N", "sr": 1, "list": "L", "applies_only_to": ""}
+            for s in ("quashed by Delhi High Court", "banned")]
+    assert "on the government ban list" in checks.combo_lines(hits)[0]

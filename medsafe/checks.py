@@ -91,6 +91,41 @@ def combo_check(con, composition, name=""):
     return hits
 
 
+# Plain words for each kind of ban-list status; the list's own status text is shown after it.
+STATUS_TEXT = {
+    "banned": "Banned by the government.",
+    "quashed": "A court quashed this ban.",
+    "stayed": "A court stayed this ban.",
+    "lifted": "This ban was lifted, with conditions.",
+    "unclear": "Status not clear in this app's list.",
+}
+
+
+def ban_kind(status):
+    """Sort a ban-list status into one of the STATUS_TEXT keys."""
+    s = str(status).lower()
+    if s == "banned" or "banned again" in s:
+        return "banned"
+    for kind in ("quashed", "stayed"):
+        if kind in s:
+            return kind
+    return "lifted" if "revoked" in s else "unclear"
+
+
+def combo_lines(hits):
+    """Markdown lines for combo_check hits. Only entries still marked banned get the 'ban list' headline."""
+    if any(ban_kind(h["status"]) == "banned" for h in hits):
+        lines = ["**Combination check: this combination is on the government ban list.**"]
+    else:
+        lines = ["**Combination check: this combination was named in a government ban notice, but the list this app "
+                 "holds does not show that ban in force (details below). Newer court orders or notices may be missing.**"]
+    for h in hits:
+        only = f" Applies only to: {h['applies_only_to']}." if h["applies_only_to"] else ""
+        lines.append(f"- {STATUS_TEXT[ban_kind(h['status'])]} {h['text']} ({h['notification']}; entry {h['sr']} "
+                     f"of {h['list']}). Status: {h['status']}.{only}")
+    return lines
+
+
 def find_medicine(con, text, min_score=80):
     """Best medicine-name match for typed text or text read off a strip, or None."""
     names = [r[0] for r in con.execute("SELECT name FROM medicines")]
