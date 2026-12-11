@@ -3,5 +3,6 @@ pyarrow
 rapidfuzz
 gradio
 torch==2.13.0  # newest version ZeroGPU supports
+torchvision==0.28.0  # matches torch 2.13; the Qwen2.5-VL image processor needs it
 spaces
 transformers>=5
