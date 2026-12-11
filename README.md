@@ -58,6 +58,7 @@ python evaluate.py       # scores the checks on tests/eval_cases.csv
 | Part | Measure | Result |
 | --- | --- | --- |
 | Strip reading | Florence-2-large on 42 rendered strip images (21 clean, 21 with photo blur and glare; not real photos) | Batch read exactly 36/42; wrong medicine shown 0/42; real alerts found 13/16; about 23 s a photo on 4 CPUs |
+| Strip reader comparison | Florence-2-large vs Qwen2.5-VL-7B (float16, both T4s) on the same 42 rendered strips, re-drawn on Kaggle | Batch read exactly: Florence 36/42, Qwen 42/42. Right medicine: 40/42 each (both miss "Allegra 120"). Real alerts found: Florence 13/16, Qwen 14/16 (Qwen read CEFELO-O LB's batch right but the brand match missed it). False alarms 0/26 each. About 4 s an image for Florence and 6 s for Qwen on a T4 |
 | Batch check | 28 typed brand + batch cases (`python evaluate.py`): 18 real alerts, 10 safe or look-alike batches | Hits 15/18, false alarms 0/10. The 3 misses are misspelt brands ("Azitral" for Azithral); changing the brand cutoff anywhere from 60 to 100 makes no difference |
 | Combination check | 24 typed brand names: 8 banned, 5 quashed bans, 11 safe or look-alike medicines | Hits 13/13, false alarms 1/11 (Letroz: letrozole is banned only for inducing ovulation, the card says so). 1 safe medicine not found ("Allegra 120" is listed as "Allegra 120mg") |
 | Hindi explanation | Clarity 1-5 from 3 Hindi speakers (30 explanations) | _to fill_ |
