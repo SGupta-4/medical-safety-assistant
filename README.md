@@ -10,7 +10,7 @@ sdk_version: 6.33.0
 python_version: "3.12"  # ZeroGPU runs 3.12 or 3.10
 app_file: app.py
 preload_from_hub:
-  - florence-community/Florence-2-large
+  - Qwen/Qwen2.5-VL-7B-Instruct
   - facebook/mms-tts-hin
 ---
 
@@ -49,7 +49,7 @@ python evaluate.py       # scores the checks on tests/eval_cases.csv
 ## How it works
 
 - `medsafe/checks.py`: the checks as plain functions (batch-number extraction, fuzzy brand matching with rapidfuzz, ingredient-set matching, report draft).
-- `medsafe/models.py`: Florence-2-large reads the strip, MMS-TTS speaks Hindi. Florence-2 runs on the Space's ZeroGPU (CPU elsewhere) and loads at start; MMS-TTS runs on CPU.
+- `medsafe/models.py`: Qwen2.5-VL-7B reads the strip's brand and batch, MMS-TTS speaks Hindi. Qwen runs on the Space's ZeroGPU (CPU elsewhere, slowly: it needs about 16 GB of memory) and loads at start; MMS-TTS runs on CPU. Each photo uses a few seconds of the visitor's daily ZeroGPU allowance (2 minutes signed out, 5 minutes with a free account).
 - `medsafe/db.py`: loads the three sources into one SQLite file.
 - `app.py`: the Gradio screen.
 
